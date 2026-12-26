@@ -51,9 +51,9 @@ async function syncExistingUsersToLocalStores() {
 
 async function startServer() {
   try {
-    if (env.nodeEnv === 'production' && !process.env.CORS_ORIGIN) {
+    if (env.nodeEnv === 'production' && env.corsOrigin.length === 0) {
       logger.warn(
-        'CORS_ORIGIN environment variable is not set in production; requests from deployed frontend origins will be denied.'
+        'No CORS origin is configured in production; requests from deployed frontend origins will be denied.'
       );
     }
 

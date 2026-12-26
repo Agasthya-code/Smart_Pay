@@ -4,6 +4,13 @@ SmartPay is a full-stack educational and portfolio fintech web application built
 
 > **Important Simulation Disclaimer:** SmartPay uses simulated wallet balances, double-entry simulated ledger accounting, mock telecom/DTH/utility billers, and simulated payment mandates. It does **not** connect to real UPI rails, banks, or live payment gateways.
 
+## Credits
+
+SmartPay is a group project.
+
+- **Shiva Balaji** - original implementation ([shivabalaji2576-lgtm/Smart_Pay](https://github.com/shivabalaji2576-lgtm/Smart_Pay)); the full commit history is preserved here.
+- **Vanaparthy Agasthya Sriram** ([Agasthya-code](https://github.com/Agasthya-code)) - single-service deployment (Express serving the React build), Render demo setup, and maintenance of this copy.
+
 ---
 
 ## Key Features
@@ -70,6 +77,9 @@ npm run dev
 cd backend
 npm test
 ```
+
+### 6. Deploy to Render (single free service)
+`render.yaml` builds the React app and starts Express, which serves the site and the API from one URL. The default is demo mode: data resets whenever the service restarts. For permanent data, set `USE_MEMORY_DB=false` and add your own `MONGODB_URI` in the Render dashboard.
 
 ---
 

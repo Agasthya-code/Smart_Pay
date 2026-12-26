@@ -24,8 +24,13 @@ function parseDurationMs(value, fallbackMs) {
 const DEFAULT_REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const jwtRefreshExpiresIn = process.env.JWT_REFRESH_EXPIRES_IN || '30d';
 
+// Render sets RENDER_EXTERNAL_URL automatically, so the app always trusts its own public URL.
+const ownOrigin = String(process.env.RENDER_EXTERNAL_URL || '').trim();
+
 const env = {
   nodeEnv,
+  // When true, Express also serves the built React app (single-service deployment).
+  serveFrontend: process.env.SERVE_FRONTEND === 'true',
   port: parseInt(process.env.PORT || '5000', 10),
   mongodbUri: process.env.MONGODB_URI || 'mongodb://localhost:27017/smartpay',
   sqliteDbPath:
@@ -41,8 +46,10 @@ const env = {
   jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
   jwtRefreshExpiresIn,
   sessionTtlMs: parseDurationMs(jwtRefreshExpiresIn, DEFAULT_REFRESH_TTL_MS),
-  corsOrigin: (process.env.CORS_ORIGIN || 'http://localhost:5173')
-    .split(',')
+  corsOrigin: [
+    ...(process.env.CORS_ORIGIN || (ownOrigin ? '' : 'http://localhost:5173')).split(','),
+    ownOrigin,
+  ]
     .map((o) => o.trim().replace(/\/+$/, ''))
     .filter(Boolean),
   cookieSecure:

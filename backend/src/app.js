@@ -1,4 +1,5 @@
 const express = require('express');
+const fs = require('fs');
 const path = require('path');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
@@ -66,6 +67,15 @@ const uploadsRoot = ensureDirSync(path.resolve(process.cwd(), env.uploadDir || '
 app.use('/uploads', express.static(uploadsRoot));
 app.use('/api', apiRateLimiter);
 
+// Single-service deployment: serve the built React app from the same origin as the API
+const frontendDist = path.resolve(__dirname, '../../frontend/dist');
+const frontendIndex = path.join(frontendDist, 'index.html');
+const serveFrontend = env.serveFrontend && fs.existsSync(frontendIndex);
+if (serveFrontend) {
+  app.use('/assets', express.static(path.join(frontendDist, 'assets'), { immutable: true, maxAge: '1y' }));
+  app.use(express.static(frontendDist));
+}
+
 app.get('/', (_req, res) => {
   res.status(200).json({
     success: true,
@@ -121,6 +131,13 @@ app.use('/api/merchant', merchantRoutes);
 app.use('/api/support', supportRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/ads', advertisementRoutes);
+
+// React Router fallback: page URLs return index.html, API/upload/asset misses still return 404
+if (serveFrontend) {
+  app.get(/^\/(?!api(?:\/|$)|uploads(?:\/|$)|assets(?:\/|$)|socket\.io(?:\/|$)).*/, (_req, res) => {
+    res.sendFile(frontendIndex);
+  });
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);

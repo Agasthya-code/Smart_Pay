@@ -43,6 +43,8 @@ async function connectDB() {
         dbPath,
         storageEngine: 'wiredTiger',
         dbName: 'smartpay',
+        // Keep the demo database small enough for free 512 MB hosting instances.
+        args: ['--wiredTigerCacheSizeGB', '0.25'],
       },
     });
     uri = memoryServer.getUri('smartpay');

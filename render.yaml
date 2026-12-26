@@ -1,50 +1,33 @@
+# One free Render web service: Express serves both the API and the built React app.
+# Demo mode: the database lives inside the service and is re-seeded after every restart.
+# For permanent data, set USE_MEMORY_DB to "false" and add MONGODB_URI in the Render dashboard.
 services:
   - type: web
-    name: smartpay-backend
+    name: smartpay-agasthya
     runtime: node
     plan: free
-    rootDir: backend
-    buildCommand: npm install
-    startCommand: npm start
+    region: singapore
+    buildCommand: npm ci --include=dev --prefix frontend && npm run build --prefix frontend && npm ci --include=dev --prefix backend
+    startCommand: node backend/src/server.js
     healthCheckPath: /api/health
     envVars:
+      - key: NODE_VERSION
+        value: "22"
       - key: NODE_ENV
         value: production
-      - key: USE_MEMORY_DB
-        value: "false"
-      - key: AUTO_SEED_IF_EMPTY
+      - key: SERVE_FRONTEND
         value: "true"
-      - key: MONGODB_URI
-        sync: false
+      - key: USE_MEMORY_DB
+        value: "true"
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
         generateValue: true
-      - key: CORS_ORIGIN
-        sync: false
       - key: COOKIE_SECURE
         value: "true"
       - key: COOKIE_SAME_SITE
-        value: none
+        value: lax
       - key: SMS_PROVIDER
         value: mock
       - key: EXPOSE_SIMULATED_OTP
         value: "true"
-
-  - type: web
-    name: smartpay-frontend
-    runtime: static
-    rootDir: frontend
-    buildCommand: npm install && npm run build
-    staticPublishPath: dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: VITE_API_URL
-        sync: false
-      - key: VITE_SOCKET_URL
-        sync: false
-      - key: VITE_APP_NAME
-        value: SmartPay
