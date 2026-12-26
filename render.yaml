@@ -8,7 +8,7 @@ services:
     plan: free
     region: singapore
     buildCommand: npm ci --include=dev --prefix frontend && npm run build --prefix frontend && npm ci --include=dev --prefix backend
-    startCommand: node backend/src/server.js
+    startCommand: npm start --prefix backend
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
@@ -19,6 +19,9 @@ services:
         value: "true"
       - key: USE_MEMORY_DB
         value: "true"
+      # Downloaded once during the build, so waking from sleep does not re-download MongoDB
+      - key: MONGOMS_DOWNLOAD_DIR
+        value: /opt/render/project/src/backend/.mongodb-binaries
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET

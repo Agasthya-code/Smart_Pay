@@ -9,3 +9,4 @@ uploads/
 coverage/
 .DS_Store
 Thumbs.db
+.mongodb-binaries/
